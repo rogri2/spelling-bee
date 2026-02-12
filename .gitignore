@@ -1,0 +1,25 @@
+# Node
+node_modules
+**/node_modules
+
+# Build
+dist
+spelling-bee-frontend/dist
+backend/dist
+
+# Enviroment variables
+.env
+.env.local
+spelling-bee-frontend/.env
+backend/.env
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# OS
+.DS_Store
+
+# Editor
+.vscode
