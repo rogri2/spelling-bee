@@ -1,9 +1,11 @@
 import supabase from "../supabase.js";
 
 export async function getGroups(req, res) {
+  const userId = req.user.id;
   const { data, error } = await supabase
     .from('groups')
     .select('*')
+    .eq("user_id", userId)
     .order('created_at', { ascending: true });
 
   if (error) {
@@ -16,6 +18,9 @@ export async function getGroups(req, res) {
 export async function createGroup(req, res, next) {
   try {
     const { name } = req.body;
+    const userId = req.user.id;
+
+    if (!userId) throw { status: 500, message: "Se necesita iniciar sesion" }
 
     if (!name || name.trim() === "") {
       throw { status: 400, message: "El nombre del grupo es requerido" };
@@ -23,7 +28,10 @@ export async function createGroup(req, res, next) {
 
     const { data, error } = await supabase
       .from('groups')
-      .insert([{ name }])
+      .insert({
+        name,
+        user_id: userId,
+      })
       .select()
       .single();
 
@@ -39,12 +47,19 @@ export async function createGroup(req, res, next) {
 
 export async function getRandomWord(req, res, next) {
   try {
-    const { id } = req.params;
+    const userId = req.user.id;
+    const { groupId } = req.params;
 
     const { data: words, error } = await supabase
       .from('words')
-      .select('word')
-      .eq('group_id', id);
+      .select(`
+          word,
+          groups!inner (
+          id, user_id
+          )
+        `)
+      .eq('group_id', groupId)
+      .eq("groups.user_id", userId);
 
     if (error) {
       throw { status: 500, message: error.message };

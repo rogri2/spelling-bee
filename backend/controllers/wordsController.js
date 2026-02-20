@@ -48,7 +48,21 @@ export async function getWordsByGroup(req, res, next) {
 
 export async function uploadWordsFromExcel(req, res, next) {
   try {
+    const userId = req.user.id;
     const { group_id } = req.body;
+
+    const { data: group } = await supabase
+      .from("groups")
+      .select("*")
+      .eq("id", group_id)
+      .eq(" user_id", userId)
+      .single();
+
+    if (!group) {
+      return res.status(403).json({
+        message: "No autorizado para este grupo"
+      });
+    }
 
     if (!group_id) {
       throw { status: 400, message: "El grupo es requerido" };

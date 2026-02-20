@@ -1,16 +1,27 @@
 import { useEffect, useState } from "react";
 import { getGroups, getRandomWord } from "../api/client";
-import { Link } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { capitalize } from "../utils/text";
+import { useAuth } from "../context/AuthContext";
 
 export default function Home() {
+  const { session, loading } = useAuth();
+
   const [groups, setGroups] = useState([]);
   const [selectedGroup, setSelectedGroup] = useState("");
   const [word, setWord] = useState(null);
 
   useEffect(() => {
-    getGroups().then(setGroups);
-  }, []);
+    if (session) {
+      getGroups().then(setGroups);
+    }
+  }, [session]);
+
+  if (loading) return <p>Cargando...</p>;
+
+  if (!session) {
+    return <Navigate to="/login" replace />;
+  }
 
   const handleRandomWord = async () => {
     if (!selectedGroup) return;
